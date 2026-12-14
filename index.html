@@ -13,10 +13,21 @@
 .live-countdown-caption{display:block;font-size:11px;opacity:.88;margin-top:2px}
 .offline-notice{background:#fff0d5!important;color:#794e25!important}.sync-status{font-size:11px;margin:7px 0;color:#796858} 
 .activity-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:0 0 auto;width:29px;height:29px;border-radius:9px;background:#f5ede3;font-size:17px;margin-right:8px}.name .activity-icon{width:27px;height:27px;font-size:16px;margin-right:7px}.activity-title{display:inline;vertical-align:middle}.live-title{font-size:clamp(17px,3.8vw,23px);font-weight:800;line-height:1.35}.live-icon{font-size:29px}.upnext-panel{padding:16px 19px;background:#FCE5DC;border:1px solid #DA947F;border-radius:14px;margin:12px 16px;color:#763E30}.upnext-heading{font-size:12px;letter-spacing:.12em;color:#763E30;font-weight:800}.upnext-title{font-size:clamp(17px,4.2vw,23px);font-weight:800;line-height:1.35;margin-top:6px;color:#763E30}.upnext-meta{font-size:13px;margin-top:7px;color:#763E30;font-weight:650}.upnext-icon{font-size:23px;margin-right:7px;vertical-align:middle}.upnext-panel.hide{display:none!important}@media(max-width:610px){.upnext-panel{padding:15px;margin:10px 12px}.live-banner{gap:9px}}
+#liveStack{position:sticky;top:6px;z-index:31;margin-bottom:16px;background:var(--bg);border-radius:15px;max-height:52vh;overflow:auto}
+#liveBanner{position:static;margin:0;padding:11px 14px;gap:9px;box-shadow:none}
+.live-label,.upnext-heading{font:800 12px/1.25 system-ui;letter-spacing:.11em}
+.live-title,.upnext-title{font:800 clamp(17px,4vw,21px)/1.22 system-ui;overflow-wrap:anywhere}
+.live-countdown-caption,.upnext-meta{font:700 14px/1.25 system-ui;margin-top:3px}
+.live-countdown-caption:empty,#liveBanner:not(.inactive) .live-hint{display:none}
+#upNextPanel{margin:5px 0 0;padding:10px 14px}
+.upnext-heading{display:flex;align-items:center;justify-content:space-between}
+.upnext-title{margin-top:3px}
+#liveCountdown{font-size:22px;margin:0}
+@media(max-height:500px){#liveStack{display:grid;grid-template-columns:1fr 1fr;gap:4px}#upNextPanel{margin:0}.live-icon,.live-arrow{display:none}#liveCountdown{font-size:15px}.upnext-heading{flex-wrap:wrap}}
 </style></head><body><main><header><div class="eyebrow">Andrew & Catherine · December 23, 2026</div><h1>Wedding Day Timeline</h1><p>Novadeci Preparation • Ceremony • Reception</p></header>
-<button type="button" id="liveBanner" class="live-banner inactive" aria-label="Go to the current timeline activity">
-<span class="live-icon" aria-hidden="true">💚</span><span class="live-copy"><span class="live-label" id="liveLabel">Wedding timeline</span><span class="live-title" id="liveTitle">Loading schedule…</span><span class="live-countdown" id="liveCountdown" aria-live="off"></span><span class="live-countdown-caption" id="liveCountdownCaption"></span><span class="live-hint" id="liveHint">Tap to jump to the timeline ↓</span></span><span class="live-arrow" aria-hidden="true">↓</span></button>
-<div class="board"><div class="summary"><div><div class="kicker">Philippine Time</div><div class="clock" id="clock">Checking current time…</div></div><div style="text-align:right"><span class="mode-pill">OFFICIAL WEDDING · DEC 23</span><div class="sub" id="summary" aria-live="polite">Checking wedding schedule…</div></div></div><div class="notice" id="notice">The timeline follows actual Philippine time. Scheduled time ending does not confirm a task is finished.</div><div class="notice hide" id="connectionNotice" role="status"></div><div class="sync-status" id="syncStatus" style="padding:0 18px" aria-live="polite"></div><section class="upnext-panel" id="upNextPanel" aria-label="Next scheduled activity"><div class="upnext-heading">UP NEXT</div><div class="upnext-title" id="upNextTitle">Checking next activity…</div><div class="upnext-meta" id="upNextMeta"></div></section><div class="items" id="items"></div><div class="bottomnote">All preparations, ceremony and reception in one view · Please follow the coordinator's actual instructions</div></div><button type="button" class="adminlink admin-toggle" id="adminToggle" aria-expanded="false" aria-controls="adminPanel">⚙ Admin settings</button>
+<div id="liveStack"><button type="button" id="liveBanner" class="live-banner inactive" aria-label="Go to the current timeline activity">
+<span class="live-icon" aria-hidden="true">💚</span><span class="live-copy"><span class="live-label" id="liveLabel">Wedding timeline</span><span class="live-title" id="liveTitle">Loading schedule…</span><span class="live-countdown-caption" id="liveCountdownCaption"></span><span class="live-hint" id="liveHint">Tap to jump to the timeline ↓</span></span><span class="live-arrow" aria-hidden="true">↓</span></button><section class="upnext-panel" id="upNextPanel" aria-label="Next scheduled activity"><div class="upnext-heading">UP NEXT<span class="live-countdown" id="liveCountdown" aria-live="off"></span></div><div class="upnext-title" id="upNextTitle">Checking next activity…</div><div class="upnext-meta" id="upNextMeta"></div></section></div>
+<div class="board"><div class="summary"><div><div class="kicker">Philippine Time</div><div class="clock" id="clock">Checking current time…</div></div><div style="text-align:right"><span class="mode-pill">OFFICIAL WEDDING · DEC 23</span><div class="sub" id="summary" aria-live="polite">Checking wedding schedule…</div></div></div><div class="notice" id="notice">The timeline follows actual Philippine time. Scheduled time ending does not confirm a task is finished.</div><div class="notice hide" id="connectionNotice" role="status"></div><div class="sync-status" id="syncStatus" style="padding:0 18px" aria-live="polite"></div><div class="items" id="items"></div><div class="bottomnote">All preparations, ceremony and reception in one view · Please follow the coordinator's actual instructions</div></div><button type="button" class="adminlink admin-toggle" id="adminToggle" aria-expanded="false" aria-controls="adminPanel">⚙ Admin settings</button>
 <section class="login-panel hide" id="loginPanel" aria-label="Admin login"><h2>Admin login</h2><form id="loginForm"><div class="formrow"><label class="field">Admin email<input id="loginUsername" type="email" autocomplete="username" required></label><label class="field">Password<input id="loginPassword" type="password" autocomplete="current-password" required></label></div><button class="btn primary" type="submit">Login</button><div class="login-error" id="loginError" role="alert"></div></form><p class="admin-warning">Secure email/password login via Supabase. Only authorized admin accounts may save changes.</p></section>
 <section class="admin-panel hide" id="adminPanel" aria-label="Admin settings">
 <h2>Wedding date & live activity</h2><p class="admin-warning">Changes saved by an authorized admin sync to guests through Supabase.</p>
@@ -87,6 +98,13 @@ function activityIcon(t){
  if(title.includes('rest')||title.includes('transfer'))return '🚐';
  return '📋';
 }
+let followedTask=null;
+function showTask(index){
+ const card=$('task-'+index);
+ if(!card)return;
+ const top=card.getBoundingClientRect().top+window.scrollY-$('liveStack').offsetHeight-26;
+ window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
 function update(){
  const n=phtNow(),eventDate=settings.date,before=n.date<eventDate,after=n.date>eventDate,today=n.date===eventDate;
  const tasks=TASKS;
@@ -101,11 +119,12 @@ function update(){
  document.querySelector('.mode-pill').textContent='OFFICIAL WEDDING · '+dateLabel;
  $('footerDate').textContent=dateLabel;
  const firstUpcoming=tasks.findIndex(t=>today&&n.minute<t.start);
- const targetIdx=currentIndices[0]??(before?0:firstUpcoming>=0?firstUpcoming:TASKS.length-1);
+ const liveIndex=currentIndices.reduce((best,i)=>best===null||tasks[i].start>tasks[best].start?i:best,null);
+ const targetIdx=liveIndex??(before?0:firstUpcoming>=0?firstUpcoming:TASKS.length-1);
  const banner=$('liveBanner');banner.classList.toggle('inactive',!currentIndices.length);
- $('liveLabel').textContent=currentIndices.length?(forced?'COORDINATOR UPDATED':'LIVE WEDDING UPDATE'):before?'UPCOMING WEDDING':after?'WEDDING COMPLETED':'WEDDING TIMELINE';
+ $('liveLabel').textContent=currentIndices.length?(forced?'HAPPENING NOW · COORDINATOR':'HAPPENING NOW'):before?'UPCOMING WEDDING':after?'WEDDING COMPLETED':'WEDDING TIMELINE';
  $('liveTitle').textContent=currentIndices.length?currentIndices.map(i=>activityIcon(tasks[i])+' '+tasks[i].title).join(' • '):before?'💍 Wedding on '+dateLabel:after?'💍 Wedding day has passed':'📋 No activity happening at this time';
- $('liveBanner').querySelector('.live-icon').textContent=currentIndices.length?activityIcon(tasks[currentIndices[0]]):'💍';
+ $('liveBanner').querySelector('.live-icon').textContent=currentIndices.length?activityIcon(tasks[liveIndex]):'💍';
  $('liveHint').textContent=currentIndices.length?'Tap to view Happening Now ↓':'Tap to jump to the timeline ↓';
  const overrideMinutes=settings.nextTime?Number(settings.nextTime.slice(0,2))*60+Number(settings.nextTime.slice(3,5)):null;
  const upcoming=tasks.filter(t=>t.start>n.minute).sort((a,b)=>a.start-b.start)[0]||null;
@@ -122,12 +141,10 @@ function update(){
 
  if(today&&nextMinute!==undefined&&nextMinute!==null&&nextMinute>n.minute){
    $('liveCountdown').textContent=countdownText(nextMinute-n.minute-(new Date().getSeconds()/60));
-   $('liveCountdownCaption').textContent='NEXT ACTIVITY'+(upcoming&&overrideMinutes===null?' · '+upcoming.title:' · Coordinator adjusted start')+' · '+fmt(nextMinute);
- }else if(before){
-   $('liveCountdown').textContent='';$('liveCountdownCaption').textContent='Official timeline starts at '+fmt(tasks[0].start);
- }else{
-   $('liveCountdown').textContent='';$('liveCountdownCaption').textContent=after?'Wedding schedule completed':'No further scheduled activity';
- }
+ }else $('liveCountdown').textContent='';
+ $('liveCountdownCaption').textContent=currentIndices.length
+   ?(forced?'Selected by coordinator':duration(tasks[liveIndex].end-n.minute)+' remaining')
+   :after?'Wedding schedule completed':'';
  banner.dataset.target=String(targetIdx);
  $('items').innerHTML=tasks.map((t,i)=>{
   const isNow=currentIndices.includes(i),state=isNow?'now':before?'future':after?'past':n.minute<t.start?'future':n.minute>=t.end?'past':'future';
@@ -135,11 +152,14 @@ function update(){
   const tag=isNow?'Happening Now':state==='past'?'Scheduled time ended':'Upcoming';
   return `<div id="task-${i}" class="item ${state}${i===firstUpcoming&&!isNow?' next':''}"><div class="time">${fmt(t.start)}<small>to ${fmt(t.end)}</small></div><div><div class="name"><span class="activity-icon" aria-hidden="true">${activityIcon(t)}</span><span class="activity-title">${escapeHtml(t.title)}</span></div><div class="people">${escapeHtml(t.roles)}</div></div><div class="timer">${text}<small class="status">${tag}</small></div></div>`;
  }).join('');
+ if(liveIndex===null)followedTask=null;
+ else if(!document.hidden && followedTask!==liveIndex &&
+   ['adminPanel','loginPanel'].every(id=>$(id).classList.contains('hide'))){
+   followedTask=liveIndex;
+   requestAnimationFrame(()=>{if(followedTask===liveIndex)showTask(liveIndex)});
+ }
 }
-$('liveBanner').addEventListener('click',()=>{
- const index=Number($('liveBanner').dataset.target||0),item=$('task-'+index);
- if(item)item.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
-});
+$('liveBanner').addEventListener('click',()=>showTask(Number($('liveBanner').dataset.target||0)));
 function fillAdmin(){
  $('adminDate').value=settings.date;
  $('adminOverride').value=settings.override===null?'auto':String(settings.override);
