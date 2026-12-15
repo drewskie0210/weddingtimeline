@@ -24,9 +24,31 @@
 .upnext-title{margin-top:3px}
 #liveCountdown{font-size:22px;margin:0}
 @media(max-height:500px){#liveStack{display:grid;grid-template-columns:1fr 1fr;gap:4px}#upNextPanel{margin:0}.live-icon,.live-arrow{display:none}#liveCountdown{font-size:15px}.upnext-heading{flex-wrap:wrap}}
+.item.past{background:#f3f3f1;color:#656565;opacity:.8}
+.item.next{background:#fce5dc;border-left-color:#da947f;color:#763e30}
+.item .allotted{display:block;font-size:12px;color:#715240;margin:4px 0 0;font-weight:700}
+.item.now .allotted{color:#23633d}
+.live-copy{gap:4px}
+.live-title:empty,.live-icon:empty,.live-hint:empty{display:none}
+.live-session{display:block}
+.live-session+.live-session{border-top:1px solid #a9d6b6;padding-top:7px;margin-top:7px}
+.session-name{display:block;font-weight:750;font-size:clamp(15px,3.6vw,19px);line-height:1.22}
+.session-meta{display:block;font-size:13px;font-weight:550;margin-top:4px;line-height:1.32}
+.remaining-clock{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:clamp(30px,7.8vw,42px);font-weight:800;line-height:1.14;margin:4px 0}
+.remaining-clock small{font-size:12px;font-weight:650}
+.elapsed{display:block;width:100%;height:7px;border-radius:8px;overflow:hidden;background:#bbdcc6}
+.elapsed>span{display:block;height:100%;background:#28734b;border-radius:inherit}
+.live-sessions:empty{display:none}
+.live-sessions:has(.live-session+.live-session) .remaining-clock{font-size:23px}
+#liveStack{max-height:58dvh}
+#liveBanner{font-family:inherit}
+#liveCountdown{font-size:clamp(22px,5.6vw,28px);font-variant-numeric:tabular-nums}
+.upnext-meta{font-size:13px;line-height:1.4}
+@media(max-width:610px){.time{white-space:normal}.item .allotted{margin-top:3px}.live-arrow{display:none}.upnext-title{font-size:15px}#liveBanner,#upNextPanel{padding:10px 12px}.timer{max-width:100px}.item .time small{color:inherit}}
+@media(max-height:500px){.remaining-clock{font-size:21px}#liveCountdown{font-size:18px}}
 </style></head><body><main><header><div class="eyebrow">Andrew & Catherine · December 23, 2026</div><h1>Wedding Day Timeline</h1><p>Novadeci Preparation • Ceremony • Reception</p></header>
 <div id="liveStack"><button type="button" id="liveBanner" class="live-banner inactive" aria-label="Go to the current timeline activity">
-<span class="live-icon" aria-hidden="true">💚</span><span class="live-copy"><span class="live-label" id="liveLabel">Wedding timeline</span><span class="live-title" id="liveTitle">Loading schedule…</span><span class="live-countdown-caption" id="liveCountdownCaption"></span><span class="live-hint" id="liveHint">Tap to jump to the timeline ↓</span></span><span class="live-arrow" aria-hidden="true">↓</span></button><section class="upnext-panel" id="upNextPanel" aria-label="Next scheduled activity"><div class="upnext-heading">UP NEXT<span class="live-countdown" id="liveCountdown" aria-live="off"></span></div><div class="upnext-title" id="upNextTitle">Checking next activity…</div><div class="upnext-meta" id="upNextMeta"></div></section></div>
+<span class="live-icon" aria-hidden="true">💚</span><span class="live-copy"><span class="live-label" id="liveLabel">Wedding timeline</span><span class="live-title" id="liveTitle">Loading schedule…</span><span id="sessions" class="live-sessions"></span><span class="live-countdown-caption" id="liveCountdownCaption"></span><span class="live-hint" id="liveHint">Tap to jump to the timeline ↓</span></span><span class="live-arrow" aria-hidden="true">↓</span></button><section class="upnext-panel" id="upNextPanel" aria-label="Next scheduled activity"><div class="upnext-heading">UP NEXT<span class="live-countdown" id="liveCountdown" aria-live="off"></span></div><div class="upnext-title" id="upNextTitle">Checking next activity…</div><div class="upnext-meta" id="upNextMeta"></div></section></div>
 <div class="board"><div class="summary"><div><div class="kicker">Philippine Time</div><div class="clock" id="clock">Checking current time…</div></div><div style="text-align:right"><span class="mode-pill">OFFICIAL WEDDING · DEC 23</span><div class="sub" id="summary" aria-live="polite">Checking wedding schedule…</div></div></div><div class="notice" id="notice">The timeline follows actual Philippine time. Scheduled time ending does not confirm a task is finished.</div><div class="notice hide" id="connectionNotice" role="status"></div><div class="sync-status" id="syncStatus" style="padding:0 18px" aria-live="polite"></div><div class="items" id="items"></div><div class="bottomnote">All preparations, ceremony and reception in one view · Please follow the coordinator's actual instructions</div></div><button type="button" class="adminlink admin-toggle" id="adminToggle" aria-expanded="false" aria-controls="adminPanel">⚙ Admin settings</button>
 <section class="login-panel hide" id="loginPanel" aria-label="Admin login"><h2>Admin login</h2><form id="loginForm"><div class="formrow"><label class="field">Admin email<input id="loginUsername" type="email" autocomplete="username" required></label><label class="field">Password<input id="loginPassword" type="password" autocomplete="current-password" required></label></div><button class="btn primary" type="submit">Login</button><div class="login-error" id="loginError" role="alert"></div></form><p class="admin-warning">Secure email/password login via Supabase. Only authorized admin accounts may save changes.</p></section>
 <section class="admin-panel hide" id="adminPanel" aria-label="Admin settings">
@@ -37,7 +59,239 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const DEFAULT_EVENT_DATE="2026-12-23";
-const TASKS=[{"start":390,"end":420,"startLabel":"06:30","endLabel":"07:00","title":"HMUA call time & setup","roles":"HMUA","note":"HMUA team: prepare styling stations"},{"start":420,"end":450,"startLabel":"07:00","endLabel":"07:30","title":"Coordinator & photographer setup","roles":"Coordinator, Photo Team","note":"Coordinator and photography team: report and set up"},{"start":450,"end":530,"startLabel":"07:30","endLabel":"08:50","title":"Wedding details photoshoot","roles":"Photo Team, Couple","note":"Prepare rings, invites, outfits and wedding details"},{"start":530,"end":560,"startLabel":"08:50","endLabel":"09:20","title":"Groom with groomsmen and best man (preparation outfit)","roles":"Groom, Groomsmen, Best Man","note":"Groom’s party: dress in preparation outfits and be camera-ready"},{"start":560,"end":580,"startLabel":"09:20","endLabel":"09:40","title":"Bride with bridesmaids and matron of honor (preparation outfit)","roles":"Bride, Bridesmaids, Matron of Honor","note":"Bride’s party: get camera-ready in preparation outfits"},{"start":580,"end":590,"startLabel":"09:40","endLabel":"09:50","title":"Bride and Matron of Honor photoshoot","roles":"Bride, Matron of Honor","note":"Bride and matron of honor: proceed to photographer"},{"start":590,"end":610,"startLabel":"09:50","endLabel":"10:10","title":"Groom and best man reenactment shots","roles":"Groom, Best Man","note":"Groom and best man: change to ceremony attire"},{"start":610,"end":650,"startLabel":"10:10","endLabel":"10:50","title":"Groom solo portraits & vow recording","roles":"Groom","note":"Groom: solo portraits and vow recording"},{"start":650,"end":670,"startLabel":"10:50","endLabel":"11:10","title":"Bride solo photoshoot (robe look)","roles":"Bride","note":"Bride: robe look photoshoot"},{"start":670,"end":730,"startLabel":"11:10","endLabel":"12:10","title":"Lunch break and preparation","roles":"All","note":"Lunch break and preparation for ceremony attire"},{"start":730,"end":760,"startLabel":"12:10","endLabel":"12:40","title":"Groom, groomsmen & best man (ceremony attire)","roles":"Groom, Groomsmen, Best Man","note":"Groom’s party: ceremony outfits ready"},{"start":760,"end":800,"startLabel":"12:40","endLabel":"13:20","title":"Bride solo photoshoot & vow recording","roles":"Bride","note":"Bride: wedding gown solo portraits and vow recording"},{"start":800,"end":830,"startLabel":"13:20","endLabel":"13:50","title":"Bride with bridesmaids and matron of honor","roles":"Bride, Bridesmaids, Matron of Honor","note":"Bride’s party: gown-look group photos"},{"start":830,"end":860,"startLabel":"13:50","endLabel":"14:20","title":"Rest & Refresh","roles":"Couple","note":"Bride and groom: rest, hydrate and refresh before family photos"},{"start":860,"end":875,"startLabel":"14:20","endLabel":"14:35","title":"Bride’s family photoshoot","roles":"Bride’s Family","note":"Bride’s family: proceed to photo area"},{"start":875,"end":890,"startLabel":"14:35","endLabel":"14:50","title":"Groom’s family photoshoot","roles":"Groom’s Family","note":"Groom’s family: proceed to photo area"},{"start":890,"end":930,"startLabel":"14:50","endLabel":"15:30","title":"Rest, final preparations & transfer","roles":"Couple, Entourage, Coordinator","note":"Finish preparations and transfer to ceremony venue"},{"start":930,"end":950,"startLabel":"15:30","endLabel":"15:50","title":"Entourage lineup & ceremony briefing","roles":"Entourage, Coordinator","note":"All entourage: proceed to lineup, await coordinator briefing"},{"start":950,"end":970,"startLabel":"15:50","endLabel":"16:10","title":"Guest seating & final ceremony preparation","roles":"Guests, Coordinator, Entourage","note":"Entourage: remain on standby; coordinator confirms start"},{"start":970,"end":1050,"startLabel":"16:10","endLabel":"17:30","title":"Processional & wedding ceremony","roles":"Couple, Entourage, Coordinator","note":"Ceremony sequence; coordinator controls procession cue"},{"start":1050,"end":1090,"startLabel":"17:30","endLabel":"18:10","title":"Couple, entourage & family photos","roles":"Couple, Entourage, Families","note":"Proceed to post-ceremony photo area"},{"start":1050,"end":1110,"startLabel":"17:30","endLabel":"18:30","title":"Guest transition, pica-pica & photo booth","roles":"Guests","note":"Guest transition to reception; parallel with photos"},{"start":1090,"end":1110,"startLabel":"18:10","endLabel":"18:30","title":"Retouch / outfit change","roles":"Couple","note":"Couple: retouch and outfit change"},{"start":1110,"end":1290,"startLabel":"18:30","endLabel":"21:30","title":"Wedding reception program","roles":"Couple, Guests, Suppliers","note":"Reception program; follow reception coordinator"}];
+const TASKS=[
+  {
+    "start": 390,
+    "end": 420,
+    "startLabel": "06:30",
+    "endLabel": "07:00",
+    "title": "HMUA call time and setup",
+    "roles": "HMUA",
+    "note": "HMUA team: prepare styling stations",
+    "overrideId": 0
+  },
+  {
+    "start": 420,
+    "end": 450,
+    "startLabel": "07:00",
+    "endLabel": "07:30",
+    "title": "Coordinator & Photographer call time & setup",
+    "roles": "Coordinator, Photo Team",
+    "note": "Coordinator and photography team: report and set up",
+    "overrideId": 1
+  },
+  {
+    "start": 450,
+    "end": 510,
+    "startLabel": "07:30",
+    "endLabel": "08:30",
+    "title": "Wedding details photoshoot",
+    "roles": "Photo Team, Couple",
+    "note": "Prepare rings, invites, outfits and wedding details",
+    "overrideId": 2
+  },
+  {
+    "start": 510,
+    "end": 540,
+    "startLabel": "08:30",
+    "endLabel": "09:00",
+    "title": "Groom with groomsmen and best man (preparation outfit)",
+    "roles": "Groom, Groomsmen, Best Man",
+    "note": "Groom’s party: dress in preparation outfits and be camera-ready",
+    "overrideId": 3
+  },
+  {
+    "start": 540,
+    "end": 570,
+    "startLabel": "09:00",
+    "endLabel": "09:30",
+    "title": "Bride with bridesmaids and matron of honor (preparation outfit)",
+    "roles": "Bride, Bridesmaids, Matron of Honor",
+    "note": "Bride’s party: get camera-ready in preparation outfits",
+    "overrideId": 4
+  },
+  {
+    "start": 570,
+    "end": 590,
+    "startLabel": "09:30",
+    "endLabel": "09:50",
+    "title": "Bride and Matron of Honor (photoshoot)",
+    "roles": "Bride, Matron of Honor",
+    "note": "Bride and matron of honor: proceed to photographer",
+    "overrideId": 5
+  },
+  {
+    "start": 590,
+    "end": 610,
+    "startLabel": "09:50",
+    "endLabel": "10:10",
+    "title": "Groom and best man (ceremony attire), reenactment shots",
+    "roles": "Groom, Best Man",
+    "note": "Groom and best man: change to ceremony attire",
+    "overrideId": 6
+  },
+  {
+    "start": 610,
+    "end": 650,
+    "startLabel": "10:10",
+    "endLabel": "10:50",
+    "title": "Groom solo photoshoot (ceremony attire), vow recording",
+    "roles": "Groom",
+    "note": "Groom: solo portraits and vow recording",
+    "overrideId": 7
+  },
+  {
+    "start": 650,
+    "end": 670,
+    "startLabel": "10:50",
+    "endLabel": "11:10",
+    "title": "Bride solo photoshoot (robe look)",
+    "roles": "Bride",
+    "note": "Bride: robe look photoshoot",
+    "overrideId": 8
+  },
+  {
+    "start": 670,
+    "end": 750,
+    "startLabel": "11:10",
+    "endLabel": "12:30",
+    "title": "Lunch break & Preparation for ceremony attire, photoshoot",
+    "roles": "All",
+    "note": "Lunch break and preparation for ceremony attire",
+    "overrideId": 9
+  },
+  {
+    "start": 750,
+    "end": 780,
+    "startLabel": "12:30",
+    "endLabel": "13:00",
+    "title": "Groom with groomsmen and best man (ceremony attire)",
+    "roles": "Groom, Groomsmen, Best Man",
+    "note": "Groom’s party: ceremony outfits ready",
+    "overrideId": 10
+  },
+  {
+    "start": 780,
+    "end": 820,
+    "startLabel": "13:00",
+    "endLabel": "13:40",
+    "title": "Bride solo photoshoot (wedding gown), vow recording",
+    "roles": "Bride",
+    "note": "Bride: wedding gown solo portraits and vow recording",
+    "overrideId": 11
+  },
+  {
+    "start": 820,
+    "end": 850,
+    "startLabel": "13:40",
+    "endLabel": "14:10",
+    "title": "Bride with bridesmaids and matron of honor (gown look)",
+    "roles": "Bride, Bridesmaids, Matron of Honor",
+    "note": "Bride’s party: gown-look group photos",
+    "overrideId": 12
+  },
+  {
+    "start": 850,
+    "end": 880,
+    "startLabel": "14:10",
+    "endLabel": "14:40",
+    "title": "Bride’s family photoshoot (parents and siblings)",
+    "roles": "Bride’s Family",
+    "note": "Bride’s family: proceed to photo area",
+    "overrideId": 14
+  },
+  {
+    "start": 880,
+    "end": 910,
+    "startLabel": "14:40",
+    "endLabel": "15:10",
+    "title": "Groom’s family photoshoot (parents and siblings)",
+    "roles": "Groom’s Family",
+    "note": "Groom’s family: proceed to photo area",
+    "overrideId": 15
+  },
+  {
+    "start": 910,
+    "end": 940,
+    "startLabel": "15:10",
+    "endLabel": "15:40",
+    "title": "Rest, final preparations and transfer to venue",
+    "roles": "Couple, Entourage, Coordinator",
+    "note": "Finish preparations and transfer to ceremony venue",
+    "overrideId": 16
+  },
+  {
+    "start": 940,
+    "end": 960,
+    "startLabel": "15:40",
+    "endLabel": "16:00",
+    "title": "Entourage lineup and ceremony briefing",
+    "roles": "Entourage, Coordinator",
+    "note": "All entourage: proceed to lineup, await coordinator briefing",
+    "overrideId": 17
+  },
+  {
+    "start": 960,
+    "end": 970,
+    "startLabel": "16:00",
+    "endLabel": "16:10",
+    "title": "Guest/Visitors arrival and seating",
+    "roles": "Guests, Coordinator, Entourage",
+    "note": "Entourage: remain on standby; coordinator confirms start",
+    "overrideId": 18
+  },
+  {
+    "start": 970,
+    "end": 1050,
+    "startLabel": "16:10",
+    "endLabel": "17:30",
+    "title": "Start of Processional & Wedding Ceremony",
+    "roles": "Couple, Entourage, Coordinator",
+    "note": "Ceremony sequence; coordinator controls procession cue",
+    "overrideId": 19
+  },
+  {
+    "start": 1050,
+    "end": 1090,
+    "startLabel": "17:30",
+    "endLabel": "18:10",
+    "title": "Couple w/ Entourage photoshoot, Family photoshoot, and post-nuptial photoshoot",
+    "roles": "Couple, Entourage, Families",
+    "note": "Proceed to post-ceremony photo area",
+    "overrideId": 20
+  },
+  {
+    "start": 1050,
+    "end": 1110,
+    "startLabel": "17:30",
+    "endLabel": "18:30",
+    "title": "Guest transition and reception entrance, preparation, pica-pica, photo booth",
+    "roles": "Guests",
+    "note": "Guest transition to reception; parallel with photos",
+    "overrideId": 21
+  },
+  {
+    "start": 1090,
+    "end": 1110,
+    "startLabel": "18:10",
+    "endLabel": "18:30",
+    "title": "Retouch / outfit change",
+    "roles": "Couple",
+    "note": "Couple: retouch and outfit change",
+    "overrideId": 22
+  },
+  {
+    "start": 1110,
+    "end": 1290,
+    "startLabel": "18:30",
+    "endLabel": "21:30",
+    "title": "Wedding Reception Program",
+    "roles": "Couple, Guests, Suppliers",
+    "note": "Reception program; follow reception coordinator",
+    "overrideId": 23
+  }
+];
+const indexByOverrideId=new Map(TASKS.map((task,index)=>[task.overrideId,index]));
 const $=id=>document.getElementById(id);
 const clockFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function phtNow(){const p=Object.fromEntries(clockFmt.formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));const mon=new Date(Date.UTC(+p.year,+p.month-1,+p.day)).toLocaleString('en-US',{month:'short',timeZone:'UTC'});return {date:`${p.year}-${p.month}-${p.day}`,minute:+p.hour*60+(+p.minute),label:`${mon} ${p.day}, ${p.year} · ${(+p.hour)%12||12}:${p.minute} ${+p.hour<12?'AM':'PM'} PHT`};}
@@ -56,10 +310,10 @@ const connectionNotice=$('connectionNotice');
 function connectionMessage(message){connectionNotice.textContent=message;connectionNotice.classList.toggle('hide',!message);}
 function prettyDate(date){return new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function countdownText(minutes){const sec=Math.max(0,Math.ceil(minutes*60));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+function countdownText(minutes){const sec=Math.max(0,Math.round(minutes*60));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
 function loadRow(row){
  if(!row)return;
- const safeOverride=Number.isInteger(row.override_index)&&row.override_index>=0&&row.override_index<TASKS.length?row.override_index:null;
+ const safeOverride=Number.isInteger(row.override_index)&&indexByOverrideId.has(row.override_index)?row.override_index:null;
  settings={date:row.event_date||DEFAULT_EVENT_DATE,override:safeOverride,nextTime:row.next_time?String(row.next_time).slice(0,5):''};
  try{localStorage.setItem(CACHE_SETTINGS_KEY,JSON.stringify(settings));localStorage.setItem(CACHE_SYNC_KEY,new Date().toISOString());}catch(e){}
  update();
@@ -105,13 +359,36 @@ function showTask(index){
  const top=card.getBoundingClientRect().top+window.scrollY-$('liveStack').offsetHeight-26;
  window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
+function allotted(t){
+ if(t.overrideId===0)return '';
+ const minutes=t.end-t.start;
+ const hours=Math.floor(minutes/60);
+ const parts=[];
+ if(hours)parts.push(hours+(hours===1?' hr':' hrs'));
+ if(minutes%60)parts.push(duration(minutes%60));
+ return parts.join(' ')+' allotted';
+}
+function timing(t){
+ return allotted(t)?fmt(t.start)+' – '+fmt(t.end)+' · '+allotted(t):fmt(t.start)+' · Call time';
+}
+function liveSession(t,now,forced){
+ const scheduled=now>=t.start && now<t.end;
+ let clock='';
+ if(allotted(t)&&scheduled){
+   const percent=100*(now-t.start)/(t.end-t.start);
+   clock=`<span class="remaining-clock">${countdownText(t.end-now)}<small>${forced?'To scheduled end':'Time remaining'}</small></span>
+     <span class="elapsed" role="progressbar" aria-label="Elapsed time for ${escapeHtml(t.title)}" aria-valuenow="${Math.floor(percent)}"><span style="width:${percent}%"></span></span>`;
+ }
+ return `<span class="live-session"><span class="session-name">${activityIcon(t)} ${escapeHtml(t.title)}</span><span class="session-meta">${timing(t)}</span>${clock}</span>`;
+}
 function update(){
  const n=phtNow(),eventDate=settings.date,before=n.date<eventDate,after=n.date>eventDate,today=n.date===eventDate;
  const tasks=TASKS;
  const activeIndices=tasks.map((t,i)=>({t,i})).filter(({t})=>today&&n.minute>=t.start&&n.minute<t.end).map(x=>x.i);
  // Manual override is a coordinator cue, not a claim that other tasks have completed.
- const forced=today&&settings.override!==null;
- const currentIndices=forced?[settings.override]:activeIndices;
+ const overrideIndex=indexByOverrideId.get(settings.override);
+ const forced=today&&overrideIndex!==undefined;
+ const currentIndices=forced?[overrideIndex]:activeIndices;
  $('clock').textContent=n.label;
  $('summary').textContent=forced?'Coordinator-selected live activity':before?'Wedding schedule is upcoming':after?'Wedding date has passed':activeIndices.length?activeIndices.length+' scheduled activity / activities happening now':'Full wedding-day schedule';
  const dateLabel=prettyDate(eventDate);
@@ -123,34 +400,35 @@ function update(){
  const targetIdx=liveIndex??(before?0:firstUpcoming>=0?firstUpcoming:TASKS.length-1);
  const banner=$('liveBanner');banner.classList.toggle('inactive',!currentIndices.length);
  $('liveLabel').textContent=currentIndices.length?(forced?'HAPPENING NOW · COORDINATOR':'HAPPENING NOW'):before?'UPCOMING WEDDING':after?'WEDDING COMPLETED':'WEDDING TIMELINE';
- $('liveTitle').textContent=currentIndices.length?currentIndices.map(i=>activityIcon(tasks[i])+' '+tasks[i].title).join(' • '):before?'💍 Wedding on '+dateLabel:after?'💍 Wedding day has passed':'📋 No activity happening at this time';
- $('liveBanner').querySelector('.live-icon').textContent=currentIndices.length?activityIcon(tasks[liveIndex]):'💍';
+ const now=n.minute+new Date().getSeconds()/60;
+ $('liveTitle').textContent=currentIndices.length?'':before?'Wedding on '+dateLabel:after||n.minute>=tasks.at(-1).end?'Wedding schedule completed':'Waiting for the first activity';
+ $('sessions').innerHTML=currentIndices.map(i=>liveSession(tasks[i],now,forced)).join('');
+ banner.querySelector('.live-icon').textContent=currentIndices.length?'':'💍';
  $('liveHint').textContent=currentIndices.length?'Tap to view Happening Now ↓':'Tap to jump to the timeline ↓';
  const overrideMinutes=settings.nextTime?Number(settings.nextTime.slice(0,2))*60+Number(settings.nextTime.slice(3,5)):null;
- const upcoming=tasks.filter(t=>t.start>n.minute).sort((a,b)=>a.start-b.start)[0]||null;
- const nextMinute=overrideMinutes!==null?overrideMinutes:upcoming?.start;
+ const nextTasks=tasks.filter(t=>firstUpcoming>=0&&t.start===tasks[firstUpcoming].start);
+ const useOverride=overrideMinutes!==null&&overrideMinutes>now;
+ const nextMinute=useOverride?overrideMinutes:nextTasks[0]?.start;
  const nextPanel=$('upNextPanel');
- if(today&&nextMinute!==undefined&&nextMinute!==null&&nextMinute>n.minute){
+ const nextClock=$('liveCountdown');
+ nextClock.textContent='';
+ if(today&&nextMinute!==undefined){
    nextPanel.classList.remove('hide');
-   $('upNextTitle').textContent=(upcoming?activityIcon(upcoming)+' '+upcoming.title:'⏰ Next activity (coordinator update)');
-   $('upNextMeta').textContent=fmt(nextMinute)+' · Starts in '+duration(nextMinute-n.minute)+(overrideMinutes!==null?' · Coordinator-set start':'');
+   nextClock.textContent=countdownText(nextMinute-now);
+   $('upNextTitle').innerHTML=nextTasks.length?nextTasks.map(t=>`<span class="session-name">${activityIcon(t)} ${escapeHtml(t.title)}</span><span class="session-meta">${useOverride?[fmt(nextMinute),allotted(t)].filter(Boolean).join(' · '):timing(t)}</span>`).join(''):'Coordinator update';
+   $('upNextMeta').textContent='Starts in '+duration(nextMinute-now)+(useOverride?' · Coordinator-set start':'');
  }else if(before){
-   nextPanel.classList.remove('hide');$('upNextTitle').textContent=activityIcon(tasks[0])+' '+tasks[0].title;
+   nextPanel.classList.remove('hide');
+   $('upNextTitle').textContent=activityIcon(tasks[0])+' '+tasks[0].title;
    $('upNextMeta').textContent=prettyDate(eventDate)+' · '+fmt(tasks[0].start);
- }else{nextPanel.classList.add('hide');}
-
- if(today&&nextMinute!==undefined&&nextMinute!==null&&nextMinute>n.minute){
-   $('liveCountdown').textContent=countdownText(nextMinute-n.minute-(new Date().getSeconds()/60));
- }else $('liveCountdown').textContent='';
- $('liveCountdownCaption').textContent=currentIndices.length
-   ?(forced?'Selected by coordinator':duration(tasks[liveIndex].end-n.minute)+' remaining')
-   :after?'Wedding schedule completed':'';
+ }else nextPanel.classList.add('hide');
+ $('liveCountdownCaption').textContent='';
  banner.dataset.target=String(targetIdx);
  $('items').innerHTML=tasks.map((t,i)=>{
   const isNow=currentIndices.includes(i),state=isNow?'now':before?'future':after?'past':n.minute<t.start?'future':n.minute>=t.end?'past':'future';
-  const text=isNow?(forced?'Coordinator selected':duration(t.end-n.minute)+' left'):state==='past'?'Scheduled time ended':before?'On wedding date':after?'Completed schedule':n.minute<t.start?'Starts in '+duration(t.start-n.minute):'Scheduled time ended';
+  const text=isNow?(forced?'Coordinator selected':allotted(t)?duration(t.end-n.minute)+' left':'Call time'):state==='past'?'Scheduled time ended':before?'On wedding date':after?'Completed schedule':n.minute<t.start?'Starts in '+duration(t.start-n.minute):'Scheduled time ended';
   const tag=isNow?'Happening Now':state==='past'?'Scheduled time ended':'Upcoming';
-  return `<div id="task-${i}" class="item ${state}${i===firstUpcoming&&!isNow?' next':''}"><div class="time">${fmt(t.start)}<small>to ${fmt(t.end)}</small></div><div><div class="name"><span class="activity-icon" aria-hidden="true">${activityIcon(t)}</span><span class="activity-title">${escapeHtml(t.title)}</span></div><div class="people">${escapeHtml(t.roles)}</div></div><div class="timer">${text}<small class="status">${tag}</small></div></div>`;
+  return `<div id="task-${i}" class="item ${state}${nextTasks.includes(t)&&!isNow?' next':''}"><div class="time">${fmt(t.start)}${allotted(t)?'<small>to '+fmt(t.end)+'</small><span class="allotted">'+allotted(t)+'</span>':''}</div><div><div class="name"><span class="activity-icon" aria-hidden="true">${activityIcon(t)}</span><span class="activity-title">${escapeHtml(t.title)}</span></div><div class="people">${escapeHtml(t.roles)}</div></div><div class="timer">${text}<small class="status">${tag}</small></div></div>`;
  }).join('');
  if(liveIndex===null)followedTask=null;
  else if(!document.hidden && followedTask!==liveIndex &&
@@ -162,7 +440,7 @@ function update(){
 $('liveBanner').addEventListener('click',()=>showTask(Number($('liveBanner').dataset.target||0)));
 function fillAdmin(){
  $('adminDate').value=settings.date;
- $('adminOverride').value=settings.override===null?'auto':String(settings.override);
+ $('adminOverride').value=indexByOverrideId.has(settings.override)?String(settings.override):'auto';
  $('adminNextTime').value=settings.nextTime||'';
 }
 function closeAdmin(){
@@ -194,13 +472,13 @@ $('loginForm').addEventListener('submit',async event=>{
  $('loginError').textContent='';$('loginPanel').classList.add('hide');$('adminPanel').classList.remove('hide');fillAdmin();
 });
 $('adminLogout').addEventListener('click',async()=>{adminLoggedIn=false;if(db)await db.auth.signOut();$('loginForm').reset();closeAdmin();});
-for(const [i,t] of TASKS.entries()){const option=document.createElement('option');option.value=String(i);option.textContent=fmt(t.start)+' — '+t.title;$('adminOverride').appendChild(option);}
+for(const t of TASKS){const option=document.createElement('option');option.value=String(t.overrideId);option.textContent=fmt(t.start)+' — '+t.title;$('adminOverride').appendChild(option);}
 $('adminSave').addEventListener('click',async()=>{
  if(!adminLoggedIn||!db)return;
  const date=$('adminDate').value;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date+'T00:00:00Z'))){$('adminMessage').textContent='Please choose a valid wedding date.';return;}
  const chosen=$('adminOverride').value,override=chosen==='auto'?null:Number(chosen);
- if(override!==null&&(!Number.isInteger(override)||override<0||override>=TASKS.length))return;
+ if(override!==null&&!indexByOverrideId.has(override))return;
  if(!navigator.onLine){$('adminMessage').textContent='Offline: changes are not saved. Reconnect to save coordinator updates.';return;}
  $('adminMessage').textContent='Saving…';
  const {data,error}=await db.from('wedding_settings').update({event_date:date,override_index:override,next_time:$('adminNextTime').value||null}).eq('id',1).select('event_date,override_index,next_time').single();
